@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ウェルビーイングクエスト - 新人社員向けストレス管理ゲーム</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React & ReactDOM CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <!-- Babel Standalone CDN -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Prevent raw text flash before React/Babel renders */
+    [v-cloak] { display: none; }
+    body {
+      background-color: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="root" v-cloak>
+    <div class="min-h-screen flex items-center justify-center">
+      <div class="text-center">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+        <p class="text-gray-600 font-medium">ゲームを読み込み中...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- React code with Babel compiler -->
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // --- Lucide Icon Wrapper Component ---
+    const LucideIcon = ({ name, className, size = 24 }) => {
+      const ref = useRef(null);
+      useEffect(() => {
+        if (ref.current) {
+          ref.current.innerHTML = '';
+          const iconEl = document.createElement('i');
+          iconEl.setAttribute('data-lucide', name);
+          iconEl.style.width = `${size}px`;
+          iconEl.style.height = `${size}px`;
+          ref.current.appendChild(iconEl);
+          if (window.lucide) {
+            window.lucide.createIcons();
+          }
+        }
+      }, [name, className, size]);
+      return <span ref={ref} className={`inline-flex items-center justify-center ${className || ''}`} style={{ width: size, height: size }} />;
+    };
+
+    // Define individual icons to avoid modifying the original React imports
+    const AlertCircle = (props) => <LucideIcon name="alert-circle" {...props} />;
+    const Heart = (props) => <LucideIcon name="heart" {...props} />;
+    const Battery = (props) => <LucideIcon name="battery" {...props} />;
+    const Coffee = (props) => <LucideIcon name="coffee" {...props} />;
+    const FileText = (props) => <LucideIcon name="file-text" {...props} />;
+    const Briefcase = (props) => <LucideIcon name="briefcase" {...props} />;
+    const Music = (props) => <LucideIcon name="music" {...props} />;
+    const Zap = (props) => <LucideIcon name="zap" {...props} />;
+    const Smartphone = (props) => <LucideIcon name="smartphone" {...props} />;
+    const ThumbsUp = (props) => <LucideIcon name="thumbs-up" {...props} />;
+    const ThumbsDown = (props) => <LucideIcon name="thumbs-down" {...props} />;
+    const Target = (props) => <LucideIcon name="target" {...props} />;
+    const Star = (props) => <LucideIcon name="star" {...props} />;
+    const Award = (props) => <LucideIcon name="award" {...props} />;
+    const Clock = (props) => <LucideIcon name="clock" {...props} />;
+    const DoorOpen = (props) => <LucideIcon name="door-open" {...props} />;
+    const MessageCircle = (props) => <LucideIcon name="message-circle" {...props} />;
+    const Users = (props) => <LucideIcon name="users" {...props} />;
+    const HeartHandshake = (props) => <LucideIcon name="heart-handshake" {...props} />;
+    const MessageSquare = (props) => <LucideIcon name="message-square" {...props} />;
+    const Eye = (props) => <LucideIcon name="eye" {...props} />;
+    const Moon = (props) => <LucideIcon name="moon" {...props} />;
+    const UserCheck = (props) => <LucideIcon name="user-check" {...props} />;
+    const ExternalLink = (props) => <LucideIcon name="external-link" {...props} />;
+    const PlayCircle = (props) => <LucideIcon name="play-circle" {...props} />;
+    const BookOpen = (props) => <LucideIcon name="book-open" {...props} />;
+    const Sparkles = (props) => <LucideIcon name="sparkles" {...props} />;
+    const Laptop = (props) => <LucideIcon name="laptop" {...props} />;
+    const Building2 = (props) => <LucideIcon name="building-2" {...props} />;
+    const User = (props) => <LucideIcon name="user" {...props} />;
+    const Settings = (props) => <LucideIcon name="settings" {...props} />;
+    const Trophy = (props) => <LucideIcon name="trophy" {...props} />;
+    const Lightbulb = (props) => <LucideIcon name="lightbulb" {...props} />;
+    const Brain = (props) => <LucideIcon name="brain" {...props} />;
+    const Shield = (props) => <LucideIcon name="shield" {...props} />;
+
+    // --- Original React Component Source Code ---
+    // (We paste the entire WellbeingQuest component code here)
+const WellbeingQuest = () => {
+  // ステータスバーコンポーネント（改良版アニメーション）
+  const StatBar = ({ label, value, max, color, previousValue, icon }) => {
+    const [displayValue, setDisplayValue] = useState(previousValue || value);
+    
+    useEffect(() => {
+      if (previousValue !== undefined && previousValue !== value) {
+        const startValue = previousValue;
+        const endValue = value;
+        const duration = 800;
+        const steps = 30;
+        const stepDuration = duration / steps;
+        const stepSize = (endValue - startValue) / steps;
+        
+        let currentStep = 0;
+        const interval = setInterval(() => {
+          currentStep++;
+          if (currentStep >= steps) {
+            setDisplayValue(endValue);
+            clearInterval(interval);
+          } else {
+            setDisplayValue(Math.round(startValue + stepSize * currentStep));
+          }
+        }, stepDuration);
+        
+        return () => clearInterval(interval);
+      } else {
+        setDisplayValue(value);
+      }
+    }, [value, previousValue]);
+    
+    const percentage = (displayValue / max) * 100;
+    const getBarColor = () => {
+      if (label === 'ストレス') {
+        if (percentage >= 75) return 'bg-gradient-to-r from-red-500 to-red-600';
+        if (percentage >= 50) return 'bg-gradient-to-r from-orange-400 to-red-500';
+        return 'bg-gradient-to-r from-yellow-400 to-orange-400';
+      }
+      if (label === 'ウェルビーイング') {
+        if (percentage >= 75) return 'bg-gradient-to-r from-green-400 to-emerald-500';
+        if (percentage >= 50) return 'bg-gradient-to-r from-yellow-400 to-green-400';
+        return 'bg-gradient-to-r from-red-400 to-yellow-400';
+      }
+      if (label === 'エネルギー') {
+        if (percentage >= 75) return 'bg-gradient-to-r from-blue-400 to-cyan-500';
+        if (percentage >= 50) return 'bg-gradient-to-r from-blue-500 to-blue-400';
+        return 'bg-gradient-to-r from-gray-400 to-blue-500';
+      }
+      return color;
+    };
+    
+    return (
+      <div className="mb-3">
+        <div className="flex justify-between items-center text-sm mb-2">
+          <div className="flex items-center">
+            {icon && <span className="mr-2">{icon}</span>}
+            <span className="font-medium text-gray-700">{label}</span>
+          </div>
+          <span className="font-bold text-gray-900">{displayValue}/{max}</span>
+        </div>
+        <div className="h-4 bg-gray-200 rounded-full shadow-inner">
+          <div 
+            className={`h-4 rounded-full ${getBarColor()} shadow-sm transition-all duration-700 ease-out`} 
+            style={{ width: `${percentage}%` }}
+          >
+            <div className="h-full w-full rounded-full bg-gradient-to-t from-transparent to-white opacity-30"></div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // ゲームの状態
+  const [playerName, setPlayerName] = useState('');
+  const [gameStarted, setGameStarted] = useState(false);
+  const [gamePhase, setGamePhase] = useState('intro');
+  const [week, setWeek] = useState(1);
+  const [stats, setStats] = useState({
+    stress: 8,
+    wellbeing: 10,
+    energy: 12,
+    progress: 0
+  });
+  const [projectGoal, setProjectGoal] = useState(40);
+  const [activeStatusEffects, setActiveStatusEffects] = useState([]);
+  const [currentEvent, setCurrentEvent] = useState(null);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
+  const [resultText, setResultText] = useState('');
+  const [diceResult, setDiceResult] = useState(null);
+  const [playerHistory, setPlayerHistory] = useState([]);
+  const [energyAllocationResult, setEnergyAllocationResult] = useState(null);
+  const [weekendSummary, setWeekendSummary] = useState(null);
+  const [showGameGuide, setShowGameGuide] = useState(false);
+  const [characterDialogue, setCharacterDialogue] = useState('');
+
+  // キャラクター設定
+  const characters = {
+    player: {
+      name: playerName || '新人さん',
+      avatar: '👤',
+      role: '新社会人'
+    },
+    mentor: {
+      name: '田中先輩',
+      avatar: '👩‍💼',
+      role: 'メンター',
+      personality: '親身で経験豊富な先輩社員'
+    },
+    boss: {
+      name: '佐藤課長',
+      avatar: '👨‍💼', 
+      role: '上司',
+      personality: '結果重視だが部下思いの課長'
+    },
+    colleague: {
+      name: '山田さん',
+      avatar: '👨‍💻',
+      role: '同僚',
+      personality: '同期入社で競争相手でもあり仲間'
+    }
+  };
+
+  // ウェルビーイングの知識
+  const wellbeingKnowledge = {
+    accomplishment: [
+      "達成感は幸福の重要な要素です。目標を完遂することで、自己効力感が高まります。（PERMA理論-A）",
+      "成功体験は次の挑戦への自信につながります。達成は幸福を構成する5つの要素の1つです。（PERMA理論-A）",
+      "プロジェクトの完成は大きな達成です。この経験があなたのウェルビーイングを向上させます。（PERMA理論-A）"
+    ],
+    positivityRatio: [
+      "ポジティブ感情とネガティブ感情の比率が3:1以上になると、人は成長し繁栄します。（3:1の法則）",
+      "失敗も学びの機会です。ポジティブな視点を3倍持つことで、回復力が高まります。（3:1の法則）",
+      "困難な経験も成長の糧に。日常で小さな喜びを3つ見つけることから始めましょう。（3:1の法則）"
+    ],
+    all: [
+      "ポジティブな感情は創造性と問題解決能力を高めます。（PERMA理論-P）",
+      "喜びや感謝の感情は、ストレス耐性を向上させます。（PERMA理論-P）",
+      "仕事に没頭する体験は、幸福感を高める重要な要素です。（PERMA理論-E）",
+      "夢中になれる活動は、ウェルビーイングの向上につながります。（PERMA理論-E）",
+      "良好な人間関係は、幸福の最も強い予測因子の1つです。（PERMA理論-R）",
+      "同僚との協力関係は、職場のウェルビーイングを高めます。（PERMA理論-R）",
+      "仕事に意味を見出すことで、困難も乗り越えられます。（PERMA理論-M）",
+      "自分の仕事が社会に貢献していると感じることは幸福につながります。（PERMA理論-M）",
+      "スキルと挑戦のバランスが取れた時、フロー状態が生まれます。（フロー理論）",
+      "時間を忘れるほど没頭する体験は、最高の幸福感をもたらします。（フロー理論）",
+      "明確な目標と即座のフィードバックがフロー体験を促進します。（フロー理論）",
+      "日々の小さなポジティブ体験の積み重ねが、大きな幸福につながります。（3:1の法則）",
+      "ネガティブな出来事1つに対し、3つの良いことを見つける習慣を。（3:1の法則）"
+    ]
+  };
+
+  // コーピング戦略
+  const copingStrategies = {
+    problemFocused: [
+      { 
+        id: 'planning', 
+        name: 'プランニング', 
+        description: '問題を解決するための計画を立てる',
+        effect: { stress: -2, wellbeing: 1, energy: 0 }, 
+        appropriate: true,
+        icon: <FileText className="text-indigo-500" />
+      },
+      { 
+        id: 'activesolving', 
+        name: '積極的問題解決', 
+        description: '問題に直接対処するための行動を取る',
+        effect: { stress: -3, wellbeing: 1, energy: -1 },
+        appropriate: true,
+        icon: <Zap className="text-yellow-500" />
+      },
+      { 
+        id: 'timemanagement', 
+        name: '時間管理', 
+        description: '優先順位をつけてタスクを管理する',
+        effect: { stress: -2, wellbeing: 1, energy: 0 },
+        appropriate: true,
+        icon: <Clock className="text-blue-500" />
+      }
+    ],
+    emotionFocused: [
+      { 
+        id: 'exercise', 
+        name: '運動', 
+        description: '身体を動かしてストレスを発散する',
+        effect: { stress: -3, wellbeing: 1, energy: -1 }, 
+        appropriate: true,
+        icon: <ThumbsUp className="text-green-500" />
+      },
+      { 
+        id: 'meditation', 
+        name: '瞑想・マインドフルネス', 
+        description: '呼吸や瞑想で心を落ち着ける',
+        effect: { stress: -3, wellbeing: 2, energy: 2 }, 
+        appropriate: true,
+        icon: <Heart className="text-pink-500" />
+      },
+      { 
+        id: 'hobby', 
+        name: '余暇活動', 
+        description: '好きなことをして気分転換する',
+        effect: { stress: -2, wellbeing: 1, energy: 1 }, 
+        appropriate: true,
+        icon: <Music className="text-purple-500" />
+      }
+    ],
+    maladaptive: [
+      { 
+        id: 'avoidance', 
+        name: '無視する', 
+        description: '問題から目を背ける',
+        effect: { stress: -1, wellbeing: -1, energy: 0 },
+        appropriate: false,
+        longTermEffect: { stress: 2, wellbeing: -1, energy: -1 },
+        icon: <DoorOpen className="text-gray-500" />
+      },
+      { 
+        id: 'substanceuse', 
+        name: 'エナジードリンク摂取', 
+        description: 'カフェインなどの刺激物でストレスや疲労に対処する',
+        effect: { stress: -1, wellbeing: -2, energy: -2 },
+        appropriate: false,
+        longTermEffect: { stress: 2, wellbeing: -3, energy: -2 },
+        icon: <Coffee className="text-yellow-800" />
+      },
+      { 
+        id: 'overworking', 
+        name: '徹夜', 
+        description: '休息なしに働き続ける',
+        effect: { stress: 1, wellbeing: -2, energy: -3 },
+        appropriate: false,
+        longTermEffect: { stress: 3, wellbeing: -2, energy: -3 },
+        icon: <Briefcase className="text-gray-700" />
+      }
+    ]
+  };
+
+  const allCopingStrategies = [
+    ...copingStrategies.problemFocused,
+    ...copingStrategies.emotionFocused,
+    ...copingStrategies.maladaptive,
+    { 
+      id: 'activefeedback', 
+      name: 'フィードバックを受け止める', 
+      description: '批判を建設的に受け止め、改善点を整理する',
+      effect: { stress: -2, wellbeing: 1, energy: 0 },
+      appropriate: true,
+      icon: <FileText className="text-indigo-500" />
+    },
+    {
+      id: 'counseling',
+      name: '心理相談',
+      description: '医師・保健師・カウンセラー等に相談する',
+      effect: { stress: -5, wellbeing: 0, energy: 0 },
+      appropriate: true,
+      recoversFromStatusEffects: true,
+      icon: <HeartHandshake className="text-red-500" />
+    },
+    {
+      id: 'questioning',
+      name: '質問して理解を深める',
+      description: '建設的な質問で問題を明確化する',
+      effect: { stress: -2, wellbeing: 2, energy: -1 },
+      appropriate: true,
+      icon: <MessageCircle className="text-blue-500" />
+    },
+    {
+      id: 'emotional_reaction',
+      name: '感情的に反論する',
+      description: '批判に対して防御的に反応する',
+      effect: { stress: 1, wellbeing: -2, energy: -2 },
+      appropriate: false,
+      longTermEffect: { stress: 3, wellbeing: -1, energy: 0 },
+      icon: <MessageSquare className="text-red-500" />
+    },
+    {
+      id: 'notification_off',
+      name: 'スマホの通知をオフにする',
+      description: '仕事時間中は通知を切り、集中環境を作る',
+      effect: { stress: -3, wellbeing: 1, energy: 1 },
+      appropriate: true,
+      icon: <Smartphone className="text-green-500" />
+    },
+    {
+      id: 'pomodoro',
+      name: 'ポモドーロ・テクニックを導入',
+      description: '25分集中→5分休憩のサイクルで効率化',
+      effect: { stress: -2, wellbeing: 1, energy: 2 },
+      appropriate: true,
+      icon: <Clock className="text-purple-500" />
+    },
+    {
+      id: 'multitasking',
+      name: 'マルチタスクで乗り切る',
+      description: '複数のタスクを同時進行で処理する',
+      effect: { stress: 1, wellbeing: -1, energy: -2 },
+      appropriate: false,
+      longTermEffect: { stress: 2, wellbeing: -1, energy: -1 },
+      icon: <Zap className="text-orange-500" />
+    },
+    {
+      id: 'online_social',
+      name: 'オンライン懇親会を提案',
+      description: 'カジュアルな雰囲気で関係改善を図る',
+      effect: { stress: -2, wellbeing: 2, energy: -1 },
+      appropriate: true,
+      icon: <Users className="text-indigo-500" />
+    },
+    {
+      id: 'sns_vent',
+      name: '愚痴をSNSに投稿',
+      description: 'SNSに不満を投稿して発散する',
+      effect: { stress: -1, wellbeing: -1, energy: 0 },
+      appropriate: false,
+      longTermEffect: { stress: 4, wellbeing: -2, energy: 0 },
+      icon: <MessageSquare className="text-gray-500" />
+    },
+    {
+      id: 'eye_rest',
+      name: '20-20-20ルールを実践',
+      description: '20分ごとに20秒間、遠くを見て目を休める',
+      effect: { stress: -3, wellbeing: 2, energy: 1 },
+      appropriate: true,
+      icon: <Eye className="text-cyan-500" />
+    },
+    {
+      id: 'power_nap',
+      name: '1時間の仮眠を取る',
+      description: '短時間の睡眠で心身をリフレッシュ',
+      effect: { stress: -2, wellbeing: 1, energy: 3 },
+      appropriate: true,
+      icon: <Moon className="text-purple-500" />
+    },
+    {
+      id: 'caffeine_eyedrops',
+      name: '目薬とカフェインで乗り切る',
+      description: '刺激物で無理やり覚醒状態を維持',
+      effect: { stress: -1, wellbeing: -2, energy: -2 },
+      appropriate: false,
+      longTermEffect: { stress: 2, wellbeing: -3, energy: -2 },
+      icon: <Coffee className="text-yellow-800" />
+    },
+    {
+      id: 'one_on_one',
+      name: '1on1で上司に相談',
+      description: 'キャリアの悩みを上司と率直に話し合う',
+      effect: { stress: -3, wellbeing: 2, energy: 0 },
+      appropriate: true,
+      icon: <UserCheck className="text-green-500" />
+    },
+    {
+      id: 'skill_planning',
+      name: 'スキルアップの計画を立てる',
+      description: '今の環境で学べることをリストアップ',
+      effect: { stress: -2, wellbeing: 2, energy: -1 },
+      appropriate: true,
+      icon: <Target className="text-blue-500" />
+    },
+    {
+      id: 'job_hunting',
+      name: '転職サイトに登録だけする',
+      description: '衝動的に転職活動を始める',
+      effect: { stress: -1, wellbeing: -1, energy: -1 },
+      appropriate: false,
+      longTermEffect: { stress: 3, wellbeing: -1, energy: -1 },
+      icon: <ExternalLink className="text-gray-600" />
+    }
+  ];
+
+  // ゲームイベント（ストーリー強化版）
+  const gameEvents = [
+    {
+      id: 1,
+      title: '最初のプロジェクト課題',
+      description: '入社1週目、重要なプロジェクトのタスクが割り当てられました。',
+      stressImpact: 3,
+      character: 'boss',
+      storyText: `${characters.boss.avatar} ${characters.boss.name}:「${characters.player.name}、お疲れ様。実は君に任せたいプロジェクトがある。このプロジェクトは会社の将来を左右する重要案件なんだ。チームメンバーもリモートワーク中でコミュニケーションが取りづらい状況だが...。」\n\nSlackの通知音が鳴り、タスク管理ツールを見ると、あなたの名前の横に赤いマークが点灯しています。時計は既に17時を過ぎており、他のメンバーもオンライン状態です...`,
+      options: [
+        { copingId: 'planning', resultText: '「まずは全体を把握してから、優先順位をつけて進めましょう」と提案し、タスクを整理して計画的に取り組みました。チームメンバーからも「さすが新人さん、しっかりしてるね」と評価されました。' },
+        { copingId: 'activesolving', resultText: '「みんなで協力して乗り切りましょう！」と積極的にチームメンバーに声をかけ、コミュニケーションを密に取りながら問題を解決していきました。' },
+        { copingId: 'avoidance', resultText: '「明日からやろう...」と現実から目を背けてしまい、締め切り直前まで手をつけられませんでした。結果的にチームに迷惑をかけることになりました。' }
+      ]
+    },
+    {
+      id: 2,
+      title: 'チームでの批判的フィードバック',
+      description: '提出した企画書に対して、先輩から厳しいフィードバックがありました。',
+      stressImpact: 1,
+      character: 'mentor',
+      storyText: `オンライン会議中、画面に映る企画書を見ながら${characters.mentor.avatar} ${characters.mentor.name}が言いました。「${characters.player.name}、この企画書なんだけど...前提から見直した方がいいかも。」\n\n他のメンバーも画面を見つめており、チャットには次々と質問や指摘が流れてきます。あなたの心臓はドキドキと鳴り始めます...`,
+      options: [
+        { copingId: 'questioning', resultText: '「具体的にどの部分を改善すべきでしょうか？」と質問し、建設的な議論に発展させることができました。田中先輩からも「質問の仕方が上手だね」と褒められました。' },
+        { copingId: 'activefeedback', resultText: 'フィードバックを建設的に受け止め、「ありがとうございます。改善点を整理して修正します」と前向きに対応しました。' },
+        { copingId: 'emotional_reaction', resultText: '「私なりに頑張って作ったんです！」と防御的に反応してしまい、会議の雰囲気が重くなってしまいました。' }
+      ]
+    },
+    {
+      id: 3,
+      title: 'リモートワークの境界問題',
+      description: '在宅勤務で仕事とプライベートの区別が曖昧になってきました。',
+      stressImpact: 2,
+      character: 'colleague',
+      storyText: `${characters.colleague.avatar} ${characters.colleague.name}からLINEが届きました。「お疲れ様！最近、家だと集中できない...。仕事用のPC、気づいたら寝室にまで持ち込んでるし、休日もメールチェックしちゃう。家族からも『最近顔色悪いよ』って心配されてる。君はどう？」\n\n確かに、あなたも似たような状況です。納期の迫るタスクが複数あり、境界線が曖昧になっています...`,
+      options: [
+        { copingId: 'timemanagement', resultText: 'オン・オフの切り替えルールを明確に設定し、作業スペースと休憩スペースを物理的に分けました。山田さんにも方法をシェアしたところ、とても喜ばれました。' },
+        { copingId: 'hobby', resultText: '意識的に趣味の時間を作り、リフレッシュする習慣を取り入れました。読書やゲームの時間を確保することで、メリハリがつきました。' },
+        { copingId: 'overworking', resultText: '「効率を上げるためにもっと働こう」と考え、さらに長時間労働を続けました。一時的に進捗は上がりましたが、疲労が蓄積し始めています。' }
+      ]
+    },
+    {
+      id: 4,
+      title: 'デジタル疲労とSNS問題',
+      description: '仕事中のSNSチェックが習慣化し、集中力に影響が出ています。',
+      stressImpact: 2,
+      character: 'boss',
+      storyText: `${characters.boss.avatar} ${characters.boss.name}との1on1面談で指摘されました。「${characters.player.name}、最近レスポンスが遅いようだが、大丈夫か？」\n\n確かに、通知音が鳴るたびにスマホを手に取ってしまい、TwitterやInstagramをついチェックしてしまいます。タスクに集中しきれていない自覚があります...`,
+      options: [
+        { copingId: 'notification_off', resultText: '仕事時間中は通知を完全にオフにし、決まった休憩時間にのみSNSをチェックするルールを作りました。集中力が格段に向上し、課長からも「最近調子いいね」と評価されました。' },
+        { copingId: 'pomodoro', resultText: 'ポモドーロ・テクニックを導入し、25分集中→5分休憩のサイクルを徹底しました。休憩時間のみSNSをチェックすることで、メリハリのある働き方ができるように。' },
+        { copingId: 'multitasking', resultText: 'SNSを見ながら仕事も同時にこなそうとしましたが、どちらも中途半端になってしまい、ミスが増加してしまいました。' }
+      ]
+    },
+    {
+      id: 5,
+      title: '部署間コラボレーションの難しさ',
+      description: '他部署との協業プロジェクトでコミュニケーションの課題が発生。',
+      stressImpact: 2,
+      character: 'mentor',
+      storyText: `${characters.mentor.avatar} ${characters.mentor.name}から相談されました。「${characters.player.name}、例のコラボプロジェクトなんだけど、相手チームとの連携がうまくいってないみたい。メールでは誤解が生まれやすいし、オンライン会議でも話がかみ合わない。上層部からの視線も厳しくなってきてる...。君なら何かアイデアある？」`,
+      options: [
+        { copingId: 'activesolving', resultText: '両チームのブリッジ役を買って出て、定期的な進捗共有会と明確なコミュニケーションルールを提案。問題が徐々に解決し始めました。' },
+        { copingId: 'online_social', resultText: 'オンライン懇親会を企画し、お互いを知る機会を作りました。カジュアルな雰囲気での交流により、チーム間の関係が大幅に改善されました。' },
+        { copingId: 'sns_vent', resultText: '「協力的じゃない他部署...」とTwitterに愚痴を投稿してしまいました。後日、社内の人に見つかって問題になってしまいました。' }
+      ]
+    },
+    {
+      id: 6,
+      title: 'デジタルファティーグの深刻化',
+      description: '連続するビデオ会議で心身の疲労が限界に近づいています。',
+      stressImpact: 2,
+      character: 'colleague',
+      storyText: `${characters.colleague.avatar} ${characters.colleague.name}が心配そうに声をかけてきました。「${characters.player.name}、大丈夫？最近すごく疲れて見える...。僕も朝から夕方まで途切れないビデオ会議で、Zoom疲れがひどいんだ。画面を見続けて目は痛いし、頭痛もするし...。次の会議まで1時間あるけど、どうしよう？」`,
+      options: [
+        { copingId: 'eye_rest', resultText: '20-20-20ルール（20分ごとに20秒間、遠くを見る）を実践し、目の疲れが劇的に改善。山田さんにも教えてあげて、一緒に実践することにしました。' },
+        { copingId: 'power_nap', resultText: '会議室で1時間の仮眠を取りました。スッキリした頭で午後の会議に臨むことができ、パフォーマンスが向上しました。' },
+        { copingId: 'caffeine_eyedrops', resultText: '目薬とエナジードリンクで無理やり覚醒状態を維持。一時的に楽になりましたが、夜に反動が来て眠れなくなってしまいました。' }
+      ]
+    },
+    {
+      id: 7,
+      title: 'キャリアの迷いと将来への不安',
+      description: '同期の活躍を見て、自分のキャリアに疑問を感じ始めました。',
+      stressImpact: 2,
+      character: 'mentor',
+      storyText: `${characters.mentor.avatar} ${characters.mentor.name}が気づいて声をかけてくれました。「${characters.player.name}、最近元気ないね？何か悩んでる？」\n\n実は、SNSで同期入社の仲間たちがキャリアアップの報告をするのを見て、「このまま今の会社でいいのか」「もっと違う道があるのでは」という思いが頭から離れません。安定した環境を手放すリスクも怖く感じています...`,
+      options: [
+        { copingId: 'one_on_one', resultText: '田中先輩に率直に相談したところ、社内でのキャリアパスについて詳しく教えてもらえました。具体的な成長の道筋が見えて、不安が大幅に解消されました。' },
+        { copingId: 'skill_planning', resultText: '今の会社で学べるスキルをリストアップし、3年後の目標を設定しました。明確な成長計画ができて、前向きな気持ちになれました。' },
+        { copingId: 'job_hunting', resultText: '衝動的に転職サイトに登録してしまいました。現実逃避的な行動で、今の仕事への集中力が著しく低下してしまいました。' }
+      ]
+    },
+    {
+      id: 8,
+      title: 'DX推進と新技術習得のプレッシャー',
+      description: '次々と導入される新システムに追いつけず、焦りを感じています。',
+      stressImpact: 2,
+      character: 'boss',
+      storyText: `${characters.boss.avatar} ${characters.boss.name}から呼び出されました。「${characters.player.name}、例のDX推進の件だが、新しいツールやシステムが次々と導入されている。君の習得状況はどうだ？若い世代の適応力に期待しているんだが...」\n\n確かに、使いこなせていない間に別の新システムの研修が始まり、覚えることが多すぎて頭がパンクしそうです。周りは難なく適応しているように見え、焦りが募ります...`,
+      options: [
+        { copingId: 'activesolving', resultText: '優先度の高いツールから集中して学び、分からないことは積極的に同僚に質問する姿勢を持ちました。「教え合い」の文化が生まれ、チーム全体のスキルアップにも貢献できました。' },
+        { copingId: 'timemanagement', resultText: '毎日30分の学習時間を確保し、小さなステップで着実に習得する計画を立てました。継続的な学習により、確実にスキルが身についていきました。' },
+        { copingId: 'overworking', resultText: '周りに遅れまいと夜遅くまで新ツールの操作を練習しましたが、睡眠不足により日中のパフォーマンスが低下し、逆効果になってしまいました。' }
+      ]
+    }
+  ];
+
+  // ステータス異常の定義
+  const statusEffects = {
+    burnout: {
+      name: 'バーンアウト',
+      description: 'ストレスが限界に達し、どれだけエネルギーを使っても成果が出ない状態',
+      effect: 'プロジェクト進捗の上限: 2（エネルギー消費とストレスは通常通り）',
+      icon: <AlertCircle className="text-red-500" />
+    },
+    depression: {
+      name: '気分の落ち込み',
+      description: 'ウェルビーイングが低下し、適切な対処が難しくなります',
+      effect: '自然回復量: ウェルビーイング +0 (通常時+1)',
+      icon: <Heart className="text-blue-500" />
+    },
+    exhaustion: {
+      name: '疲労困憊',
+      description: 'エネルギーが枯渇し、回復速度が低下します',
+      effect: '自然回復量: エネルギー +2 (通常時+4)',
+      icon: <Battery className="text-yellow-500" />
+    },
+    flow: {
+      name: 'フロー状態',
+      description: '時間が経つのを忘れるほど作業に没頭し、他のことが気にならなくなるような状態',
+      effect: 'エネルギー使用時のストレス増加が半減、バーンアウトを防ぐ',
+      icon: <Star className="text-yellow-500" />
+    }
+  };
+
+  // エネルギー割り当てコンポーネント
+  const EnergyAllocation = () => {
+    const minReserveEnergy = 1;
+    
+    const calculateMaxEnergyAllocation = () => {
+      if (stats.stress >= 5 && stats.stress <= 14) {
+        return Math.max(0, stats.energy - minReserveEnergy);
+      } else if (stats.stress < 5) {
+        return 3;
+      } else {
+        return Math.max(0, stats.energy - minReserveEnergy);
+      }
+    };
+    
+    const maxAllocatableEnergy = Math.min(
+      calculateMaxEnergyAllocation(),
+      Math.max(0, stats.energy - minReserveEnergy)
+    );
+    
+    const [allocatedEnergy, setAllocatedEnergy] = useState(
+      Math.floor(maxAllocatableEnergy / 2)
+    );
+    
+    const [hoverEnergy, setHoverEnergy] = useState(null);
+    
+    const confirmAllocation = () => {
+      if (allocatedEnergy <= 0) return;
+      
+      const isInBurnout = stats.stress >= 15 && !activeStatusEffects.includes('flow');
+      const actualProgress = isInBurnout ? Math.min(allocatedEnergy, 2) : allocatedEnergy;
+      const isInFlowState = activeStatusEffects.includes('flow');
+      const stressIncrease = isInFlowState ? Math.floor(allocatedEnergy / 2) : allocatedEnergy;
+      
+      setEnergyAllocationResult({
+        energyUsed: allocatedEnergy,
+        progressGained: actualProgress,
+        stressIncrease: stressIncrease,
+        isFlowState: isInFlowState,
+        isBurnout: isInBurnout,
+        progressLost: isInBurnout ? allocatedEnergy - actualProgress : 0,
+        previousStats: {...stats}
+      });
+      
+      setStats(prev => ({
+        ...prev,
+        energy: prev.energy - allocatedEnergy,
+        stress: Math.min(20, prev.stress + stressIncrease),
+        progress: Math.min(projectGoal, prev.progress + actualProgress)
+      }));
+      
+      setDiceResult(actualProgress);
+      setGamePhase('energyResult');
+    };
+    
+    const EnergyGrid = () => {
+      const maxGridCells = Math.min(20, stats.energy);
+      
+      const handleCellInteraction = (index) => {
+        const energyValue = index + 1;
+        
+        if (energyValue <= maxAllocatableEnergy) {
+          return {
+            onClick: () => setAllocatedEnergy(energyValue),
+            onMouseEnter: () => setHoverEnergy(energyValue),
+            onMouseLeave: () => setHoverEnergy(null),
+            className: `w-8 h-8 m-1 border-2 rounded-lg cursor-pointer transition-all duration-200 transform hover:scale-105 ${
+              energyValue <= (hoverEnergy || allocatedEnergy) 
+                ? 'bg-gradient-to-br from-blue-400 to-blue-600 border-blue-700 shadow-lg' 
+                : energyValue <= maxAllocatableEnergy 
+                  ? 'bg-gradient-to-br from-gray-100 to-gray-200 hover:from-blue-200 hover:to-blue-300 border-gray-300' 
+                  : 'bg-gray-100 border-gray-200 cursor-not-allowed'
+            }`
+          };
+        } else {
+          return {
+            className: `w-8 h-8 m-1 border-2 rounded-lg bg-gray-100 border-gray-200 cursor-not-allowed opacity-50`
+          };
+        }
+      };
+      
+      return (
+        <div className="flex flex-wrap justify-center max-w-lg mx-auto mb-6">
+          {Array.from({ length: maxGridCells }).map((_, index) => (
+            <div 
+              key={index}
+              {...handleCellInteraction(index)}
+            >
+              <span className="flex items-center justify-center h-full text-xs font-bold text-white">
+                {index + 1}
+              </span>
+            </div>
+          ))}
+        </div>
+      );
+    };
+    
+    const getStressLimitMessage = () => {
+      if (activeStatusEffects.includes('flow') && stats.stress >= 15) {
+        return "🌟 フロー状態により、高ストレスでもバーンアウトを防いでいます。";
+      } else if (stats.stress >= 15) {
+        return "⚠️ ストレスが限界に達しているため、どれだけエネルギーを使っても進捗は最大2までです。";
+      } else if (stats.stress >= 5 && stats.stress <= 14) {
+        return "✨ ストレスが適度な状態なので、最も効率よく作業できます。";
+      } else {
+        return "😴 ストレスが少なすぎるため、最大3までしか作業できません。";
+      }
+    };
+    
+    return (
+      <div className="flex flex-col items-center justify-center p-6">
+        <div className="w-full max-w-md mb-6">
+          <div className="flex justify-between text-sm mb-3 font-medium">
+            <span>現在のエネルギー: {stats.energy}</span>
+            <span className="text-blue-600">割り当て: {hoverEnergy || allocatedEnergy}</span>
+          </div>
+          
+          <EnergyGrid />
+        </div>
+        
+        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-4 rounded-xl mb-6 w-full max-w-md border border-blue-200">
+          <div className="flex justify-between mb-2">
+            <span className="text-sm font-semibold text-gray-700">予想される進捗:</span>
+            <span className="text-lg font-bold text-blue-600">
+              {(() => {
+                const isInBurnout = stats.stress >= 15 && !activeStatusEffects.includes('flow');
+                const expectedProgress = isInBurnout ? Math.min(hoverEnergy || allocatedEnergy, 2) : (hoverEnergy || allocatedEnergy);
+                return expectedProgress;
+              })()} ポイント
+            </span>
+          </div>
+          <div className="text-xs text-gray-600 mb-2">
+            {stats.stress >= 15 && !activeStatusEffects.includes('flow') 
+              ? '⚠️ バーンアウト状態のため、エネルギーを多く使っても進捗は最大2ポイントです。'
+              : '💪 エネルギー1につき、プロジェクト進捗1ポイントが得られます。'
+            }
+          </div>
+          <div className="text-xs text-red-600 mb-2">
+            ※ 仕事にエネルギーを使うと、同じ量だけストレスも上昇します。
+          </div>
+          <div className="text-xs text-blue-600 mb-2">
+            ※ 最低{minReserveEnergy}のエネルギーは生活維持のために残しておく必要があります。
+          </div>
+          <div className="text-xs text-purple-600">
+            {getStressLimitMessage()}
+          </div>
+          {activeStatusEffects.includes('flow') && (
+            <div className="text-xs text-purple-700 mt-2 font-semibold">
+              🌟 フロー状態：仕事に没頭しているため、ストレス増加が半減します！
+            </div>
+          )}
+        </div>
+        
+        <button 
+          onClick={confirmAllocation} 
+          disabled={allocatedEnergy <= 0}
+          className={`px-8 py-3 rounded-xl font-semibold transition-all duration-200 transform ${
+            allocatedEnergy <= 0 
+              ? 'bg-gray-300 cursor-not-allowed text-gray-500' 
+              : 'bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white shadow-lg hover:shadow-xl hover:scale-105'
+          }`}
+        >
+          {allocatedEnergy <= 0 ? 'エネルギーを選択してください' : `${allocatedEnergy}エネルギーで作業開始！`}
+        </button>
+      </div>
+    );
+  };
+
+  // その他の関数（updateStats, checkStatusEffects, triggerRandomEvent等）
+  const updateStats = (changes) => {
+    setStats(prev => {
+      const newStats = { ...prev };
+      
+      if (changes.stress !== undefined) {
+        newStats.stress = Math.max(0, Math.min(20, prev.stress + changes.stress));
+      }
+      
+      if (changes.wellbeing !== undefined) {
+        newStats.wellbeing = Math.max(0, Math.min(20, prev.wellbeing + changes.wellbeing));
+      }
+      
+      if (changes.energy !== undefined) {
+        newStats.energy = Math.max(0, Math.min(20, prev.energy + changes.energy));
+      }
+      
+      return newStats;
+    });
+  };
+
+  const checkStatusEffects = () => {
+    const currentEffects = [...activeStatusEffects];
+    const effects = [];
+    
+    if (stats.wellbeing >= 15) {
+      effects.push('flow');
+    }
+    
+    if (stats.stress >= 15 && !effects.includes('flow')) {
+      effects.push('burnout');
+    }
+    
+    if (stats.wellbeing <= 5) {
+      effects.push('depression');
+    }
+    
+    if (stats.energy <= 5) {
+      effects.push('exhaustion');
+    }
+    
+    if (effects.includes('burnout') && !currentEffects.includes('burnout')) {
+      updateStats({ wellbeing: -10 });
+    }
+    
+    setActiveStatusEffects(effects);
+  };
+
+  const triggerRandomEvent = () => {
+    const weekIndex = week - 1;
+    
+    if (weekIndex >= 0 && weekIndex < gameEvents.length) {
+      const event = gameEvents[weekIndex];
+      setCurrentEvent(event);
+      updateStats({ stress: event.stressImpact });
+      setGamePhase('event');
+    } else {
+      setGamePhase('victory');
+    }
+  };
+
+  const startGame = () => {
+    if (playerName.trim() === '') {
+      alert('名前を入力してください');
+      return;
+    }
+    setGameStarted(true);
+    triggerRandomEvent();
+  };
+
+  const selectOption = (optionIndex) => {
+    const option = currentEvent.options[optionIndex];
+    setSelectedOption(option);
+    setSelectedOptionIndex(optionIndex);
+    
+    const previousStats = {...stats};
+    const coping = allCopingStrategies.find(c => c.id === option.copingId);
+    
+    if (coping) {
+      updateStats(coping.effect);
+      
+      const historyEntry = {
+        week: week,
+        eventTitle: currentEvent.title,
+        copingName: coping.name,
+        copingType: coping.appropriate ? '適切' : '不適切',
+        effects: coping.effect,
+        longTermEffects: coping.longTermEffect || null,
+        previousStats: previousStats
+      };
+      setPlayerHistory(prev => [...prev, historyEntry]);
+    }
+    
+    setResultText(option.resultText);
+    setGamePhase('result');
+  };
+
+  const nextTurn = () => {
+    const currentWeekHistory = playerHistory[playerHistory.length - 1];
+    const weekSummary = {
+      completedWeek: week,
+      energyUsed: energyAllocationResult ? energyAllocationResult.energyUsed : 0,
+      progressGained: energyAllocationResult ? energyAllocationResult.progressGained : 0,
+      copingStrategy: currentWeekHistory ? currentWeekHistory.copingName : '',
+      previousStats: {...stats},
+      hasLongTermEffect: selectedOption && allCopingStrategies.find(c => c.id === selectedOption.copingId) && 
+                         !allCopingStrategies.find(c => c.id === selectedOption.copingId).appropriate
+    };
+    setWeekendSummary(weekSummary);
+    
+    setWeek(prev => prev + 1);
+    
+    updateStats({ 
+      stress: -1, 
+      wellbeing: 1, 
+      energy: 4
+    });
+    
+    checkStatusEffects();
+    
+    if (selectedOption) {
+      const coping = allCopingStrategies.find(c => c.id === selectedOption.copingId);
+      if (coping && !coping.appropriate && coping.longTermEffect) {
+        updateStats(coping.longTermEffect);
+      }
+    }
+    
+    if (stats.stress >= 20 || stats.wellbeing <= 0 || stats.energy <= 0) {
+      setGamePhase('gameOver');
+      return;
+    }
+    
+    if (stats.progress >= projectGoal || week >= gameEvents.length) {
+      setGamePhase('victory');
+      return;
+    }
+    
+    setSelectedOption(null);
+    setSelectedOptionIndex(null);
+    setDiceResult(null);
+    
+    setGamePhase('weekend');
+  };
+
+  const restartGame = () => {
+    setPlayerName('');
+    setGameStarted(false);
+    setGamePhase('intro');
+    setWeek(1);
+    setStats({
+      stress: 8,
+      wellbeing: 10,
+      energy: 12,
+      progress: 0
+    });
+    setActiveStatusEffects([]);
+    setCurrentEvent(null);
+    setSelectedOption(null);
+    setSelectedOptionIndex(null);
+    setResultText('');
+    setDiceResult(null);
+    setPlayerHistory([]);
+    setEnergyAllocationResult(null);
+    setWeekendSummary(null);
+  };
+
+  // ゲーム説明モーダル
+  const GameGuideModal = () => {
+    if (!showGameGuide) return null;
+    
+    return (
+      <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4">
+        <div className="bg-white rounded-2xl shadow-2xl max-w-4xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-6 rounded-t-2xl">
+            <div className="flex justify-between items-center">
+              <h2 className="text-3xl font-bold flex items-center">
+                <BookOpen className="mr-3" size={32} />
+                ゲームガイド
+              </h2>
+              <button 
+                onClick={() => setShowGameGuide(false)}
+                className="text-white hover:text-gray-200 text-3xl leading-none transform hover:scale-110 transition-transform"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+          
+          <div className="p-6 space-y-8">
+            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 rounded-xl border border-blue-200">
+              <h3 className="text-xl font-bold mb-3 text-blue-800 flex items-center">
+                <Target className="mr-2" />
+                ゲーム概要
+              </h3>
+              <p className="text-gray-700 leading-relaxed">
+                あなたは新社会人として、8週間の重要なプロジェクトを完遂することがミッションです。
+                適切なストレス対処法（コーピング戦略）を選択しながら、心身の健康を維持し、プロジェクトを成功に導きましょう。
+              </p>
+            </div>
+            
+            <div>
+              <h3 className="text-xl font-bold mb-4 text-gray-800 flex items-center">
+                <Settings className="mr-2" />
+                基本ルール
+              </h3>
+              <div className="grid gap-4">
+                <div className="flex items-start p-4 bg-gray-50 rounded-lg">
+                  <span className="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold mr-3 mt-0.5">1</span>
+                  <span>毎週、職場のストレスイベントが発生します</span>
+                </div>
+                <div className="flex items-start p-4 bg-gray-50 rounded-lg">
+                  <span className="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold mr-3 mt-0.5">2</span>
+                  <span>イベントに対して適切な対処法を選んでください</span>
+                </div>
+                <div className="flex items-start p-4 bg-gray-50 rounded-lg">
+                  <span className="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold mr-3 mt-0.5">3</span>
+                  <span>その後、プロジェクト進捗のためにエネルギーを配分します</span>
+                </div>
+                <div className="flex items-start p-4 bg-gray-50 rounded-lg">
+                  <span className="bg-blue-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold mr-3 mt-0.5">4</span>
+                  <span>週末には自動的に少し回復し、次の週へ進みます</span>
+                </div>
+              </div>
+            </div>
+            
+            <div>
+              <h3 className="text-xl font-bold mb-4 text-gray-800 flex items-center">
+                <Shield className="mr-2" />
+                3つの重要なステータス
+              </h3>
+              <div className="grid grid-cols-3 gap-4">
+                <div className="text-center p-4 bg-gradient-to-br from-red-50 to-red-100 rounded-xl border border-red-200">
+                  <AlertCircle className="mx-auto mb-2 text-red-500" size={32} />
+                  <div className="font-bold text-red-700">ストレス</div>
+                  <div className="text-sm text-gray-600 mt-1">0-20</div>
+                  <div className="text-xs text-red-600 mt-2">高すぎるとバーンアウト</div>
+                </div>
+                <div className="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-xl border border-green-200">
+                  <Heart className="mx-auto mb-2 text-green-500" size={32} />
+                  <div className="font-bold text-green-700">ウェルビーイング</div>
+                  <div className="text-sm text-gray-600 mt-1">0-20</div>
+                  <div className="text-xs text-green-600 mt-2">高いとフロー状態に</div>
+                </div>
+                <div className="text-center p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border border-blue-200">
+                  <Battery className="mx-auto mb-2 text-blue-500" size={32} />
+                  <div className="font-bold text-blue-700">エネルギー</div>
+                  <div className="text-sm text-gray-600 mt-1">0-20</div>
+                  <div className="text-xs text-blue-600 mt-2">作業効率に直結</div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="bg-gradient-to-br from-yellow-50 to-orange-50 p-6 rounded-xl border border-yellow-200">
+              <h3 className="text-xl font-bold mb-3 text-yellow-800 flex items-center">
+                <Lightbulb className="mr-2" />
+                攻略のヒント
+              </h3>
+              <ul className="space-y-2 text-gray-700">
+                <li className="flex items-start">
+                  <Star className="text-yellow-500 mr-2 mt-0.5 flex-shrink-0" size={16} />
+                  <span>ウェルビーイング15以上で「フロー状態」になり、効率が大幅アップ</span>
+                </li>
+                <li className="flex items-start">
+                  <AlertCircle className="text-red-500 mr-2 mt-0.5 flex-shrink-0" size={16} />
+                  <span>バーンアウト状態では、エネルギーを使っても進捗が制限されます</span>
+                </li>
+                <li className="flex items-start">
+                  <Brain className="text-purple-500 mr-2 mt-0.5 flex-shrink-0" size={16} />
+                  <span>不適応的なコーピング（徹夜など）は長期的に悪影響があります</span>
+                </li>
+                <li className="flex items-start">
+                  <HeartHandshake className="text-pink-500 mr-2 mt-0.5 flex-shrink-0" size={16} />
+                  <span>心理相談を選ぶと状態異常から回復できます</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+          
+          <div className="p-6 bg-gray-50 rounded-b-2xl text-center">
+            <button 
+              onClick={() => setShowGameGuide(false)}
+              className="px-8 py-3 bg-gradient-to-r from-gray-500 to-gray-600 text-white rounded-xl hover:from-gray-600 hover:to-gray-700 font-semibold transition-all transform hover:scale-105"
+            >
+              タイトル画面に戻る
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // プログレスグリッドコンポーネント
+  const ProgressGrid = ({ current, max }) => {
+    const rows = 4;
+    const cols = 10;
+    const totalCells = rows * cols;
+    const filledCells = Math.floor((current / max) * totalCells);
+    
+    const renderGrid = () => {
+      const grid = [];
+      let cellCount = 0;
+      
+      for (let i = 0; i < rows; i++) {
+        const row = [];
+        for (let j = 0; j < cols; j++) {
+          cellCount++;
+          row.push(
+            <div 
+              key={`cell-${i}-${j}`} 
+              className={`w-6 h-6 border-2 border-gray-300 m-0.5 rounded transition-all duration-300 ${
+                cellCount <= filledCells 
+                  ? 'bg-gradient-to-br from-purple-400 to-purple-600 shadow-md border-purple-500' 
+                  : 'bg-white hover:bg-gray-50'
+              }`}
+            />
+          );
+        }
+        grid.push(
+          <div key={`row-${i}`} className="flex">
+            {row}
+          </div>
+        );
+      }
+      
+      return grid;
+    };
+    
+    return (
+      <div className="mb-3">
+        <div className="flex justify-between text-sm mb-2 font-medium">
+          <span className="flex items-center">
+            <Building2 className="mr-2" size={16} />
+            プロジェクト進捗
+          </span>
+          <span className="font-bold">{current}/{max}</span>
+        </div>
+        <div className="flex flex-col items-center bg-gray-50 p-3 rounded-lg">
+          {renderGrid()}
+        </div>
+      </div>
+    );
+  };
+
+  // ステータス異常アイコンコンポーネント
+  const StatusEffectIcon = ({ effect }) => {
+    const effectData = statusEffects[effect];
+    const [showDetails, setShowDetails] = useState(false);
+    
+    return (
+      <div className="relative mr-3">
+        <div 
+          className={`flex items-center rounded-full px-3 py-2 cursor-pointer transition-all transform hover:scale-105 ${
+            effect === 'flow' 
+              ? 'bg-gradient-to-r from-purple-100 to-pink-100 hover:from-purple-200 hover:to-pink-200 border border-purple-300' 
+              : 'bg-gradient-to-r from-gray-100 to-red-100 hover:from-gray-200 hover:to-red-200 border border-red-300'
+          }`}
+          onClick={() => setShowDetails(!showDetails)}
+        >
+          {effectData.icon}
+          <span className="text-sm ml-2 font-semibold">{effectData.name}</span>
+        </div>
+        
+        {showDetails && (
+          <div className="absolute top-full mt-2 left-0 z-20 bg-white shadow-xl rounded-xl p-4 w-80 border border-gray-200">
+            <h4 className="font-bold text-lg mb-2 text-gray-800">{effectData.name}</h4>
+            <p className="text-sm text-gray-600 mb-3 leading-relaxed">{effectData.description}</p>
+            <div className={`text-sm font-semibold p-3 rounded-lg ${
+              effect === 'flow' ? 'text-purple-700 bg-purple-50' : 'text-red-700 bg-red-50'
+            }`}>
+              影響: {effectData.effect}
+            </div>
+            {effect !== 'flow' && (
+              <div className="text-xs text-gray-500 mt-3 p-2 bg-gray-50 rounded">
+                💡 心理相談を選択することで回復できます
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
+      <GameGuideModal />
+      
+      {!gameStarted ? (
+        // タイトル画面（大幅リニューアル）
+        <div className="min-h-screen flex items-center justify-center p-4">
+          <div className="max-w-6xl w-full">
+            {/* メインタイトルセクション */}
+            <div className="text-center mb-12">
+              <div className="mb-8">
+                <div className="flex justify-center items-center mb-6">
+                  <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-4 rounded-full shadow-2xl">
+                    <Brain className="text-white" size={64} />
+                  </div>
+                </div>
+                <h1 className="text-6xl font-bold bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 bg-clip-text text-transparent mb-4">
+                  ウェルビーイングクエスト
+                </h1>
+                <p className="text-2xl text-gray-600 font-light">
+                  〜 新社会人のストレスマネジメント・ジャーニー 〜
+                </p>
+              </div>
+              
+              <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-8 shadow-2xl border border-white/50 mb-8">
+                <p className="text-lg text-gray-700 leading-relaxed mb-6">
+                  心理学に基づいた本格的なシミュレーションゲームで、<br />
+                  <span className="font-semibold text-blue-600">適切なストレス対処法</span>を学びながら、<br />
+                  <span className="font-semibold text-purple-600">ウェルビーイング（幸福度）</span>を維持してプロジェクトを成功させましょう！
+                </p>
+                
+                {/* 特徴カード */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                  <div className="bg-gradient-to-br from-blue-50 to-blue-100 p-6 rounded-xl border border-blue-200">
+                    <Sparkles className="text-blue-600 mb-3" size={32} />
+                    <h3 className="font-bold text-blue-800 mb-2">リアルなシナリオ</h3>
+                    <p className="text-sm text-blue-700">実際の職場で起こりうるストレス状況を体験</p>
+                  </div>
+                  <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl border border-purple-200">
+                    <Brain className="text-purple-600 mb-3" size={32} />
+                    <h3 className="font-bold text-purple-800 mb-2">心理学理論</h3>
+                    <p className="text-sm text-purple-700">PERMA理論やフロー理論に基づく設計</p>
+                  </div>
+                  <div className="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl border border-green-200">
+                    <Trophy className="text-green-600 mb-3" size={32} />
+                    <h3 className="font-bold text-green-800 mb-2">実践的学習</h3>
+                    <p className="text-sm text-green-700">ゲームで学んだスキルを実生活で活用</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* ステータス例の表示 */}
+            <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-8 shadow-xl border border-white/50 mb-8">
+              <h3 className="text-2xl font-bold text-center mb-6 text-gray-800">ゲーム中の画面例</h3>
+              <div className="max-w-md mx-auto">
+                <StatBar 
+                  label="ストレス" 
+                  value={8} 
+                  max={20} 
+                  icon={<AlertCircle size={16} />}
+                />
+                <StatBar 
+                  label="ウェルビーイング" 
+                  value={12} 
+                  max={20} 
+                  icon={<Heart size={16} />}
+                />
+                <StatBar 
+                  label="エネルギー" 
+                  value={10} 
+                  max={20} 
+                  icon={<Battery size={16} />}
+                />
+                <ProgressGrid current={15} max={40} />
+              </div>
+            </div>
+
+            {/* ゲーム開始セクション */}
+            <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-8 shadow-xl border border-white/50 text-center">
+              <div className="mb-6">
+                <User className="mx-auto text-gray-400 mb-4" size={48} />
+                <input
+                  type="text"
+                  value={playerName}
+                  onChange={(e) => setPlayerName(e.target.value)}
+                  placeholder="あなたの名前を入力してください"
+                  className="px-6 py-4 border-2 border-gray-300 rounded-xl text-lg font-medium focus:border-blue-500 focus:outline-none transition-colors w-full max-w-md"
+                />
+              </div>
+              
+              <div className="space-y-4">
+                <button 
+                  onClick={startGame}
+                  className="group px-8 py-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl hover:from-blue-600 hover:to-purple-700 font-bold text-lg transition-all transform hover:scale-105 shadow-lg flex items-center justify-center w-full max-w-md mx-auto"
+                >
+                  <PlayCircle className="mr-3 group-hover:animate-pulse" size={24} />
+                  ゲームスタート
+                </button>
+                
+                <button 
+                  onClick={() => setShowGameGuide(true)}
+                  className="px-8 py-4 bg-white text-gray-700 rounded-xl hover:bg-gray-50 font-semibold border-2 border-gray-300 hover:border-gray-400 transition-all flex items-center justify-center w-full max-w-md mx-auto"
+                >
+                  <BookOpen className="mr-3" size={24} />
+                  ゲーム説明を見る
+                </button>
+              </div>
+
+              <div className="mt-8 p-6 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl">
+                <h3 className="text-xl font-bold mb-3 text-gray-800">ストレスコーピングについて</h3>
+                <p className="text-gray-700 leading-relaxed">
+                  ストレスコーピングとは、ストレスに対処するための方法です。適切なコーピング方法を学ぶことで、
+                  実生活でもストレスに上手く対処できるようになります。このゲームでは、
+                  <span className="font-semibold text-blue-600">問題焦点型</span>、
+                  <span className="font-semibold text-green-600">情動焦点型</span>、そして
+                  <span className="font-semibold text-red-600">不適応的</span>な3種類のコーピングを体験できます。
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        // ゲーム画面
+        <div className="max-w-6xl mx-auto p-4">
+          {/* ヘッダー情報 */}
+          <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 mb-6 shadow-xl border border-white/50">
+            <div className="flex justify-between items-center">
+              <div>
+                <h1 className="text-2xl font-bold text-gray-800 flex items-center">
+                  <Laptop className="mr-3 text-blue-600" />
+                  {characters.player.name}のキャリア
+                </h1>
+                {gamePhase === 'victory' ? (
+                  <p className="text-green-600 font-semibold">🎉 プロジェクト完了！</p>
+                ) : gamePhase === 'weekend' ? (
+                  <p className="text-gray-600">第{week - 1}週目 / 全{gameEvents.length}週間</p>
+                ) : (
+                  <p className="text-gray-600">第{Math.min(week, gameEvents.length)}週目 / 全{gameEvents.length}週間</p>
+                )}
+              </div>
+              <div className="flex flex-wrap">
+                {activeStatusEffects.map(effect => (
+                  <StatusEffectIcon key={effect} effect={effect} />
+                ))}
+              </div>
+            </div>
+          </div>
+          
+          {/* ステータスバー */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 shadow-xl border border-white/50">
+              <StatBar 
+                label="ストレス" 
+                value={stats.stress} 
+                max={20} 
+                icon={<AlertCircle size={20} />}
+              />
+              <StatBar 
+                label="ウェルビーイング" 
+                value={stats.wellbeing} 
+                max={20} 
+                icon={<Heart size={20} />}
+              />
+            </div>
+            <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 shadow-xl border border-white/50">
+              <StatBar 
+                label="エネルギー" 
+                value={stats.energy} 
+                max={20} 
+                icon={<Battery size={20} />}
+              />
+              <ProgressGrid
+                current={stats.progress}
+                max={projectGoal}
+              />
+            </div>
+          </div>
+
+          {/* エネルギー配分結果フェーズ */}
+          {gamePhase === 'energyResult' && energyAllocationResult && (
+            <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-8 shadow-xl border border-white/50 mb-6">
+              <h2 className="text-3xl font-bold mb-6 text-center bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                今週の作業結果
+              </h2>
+              
+              <div className="grid grid-cols-3 gap-6 mb-8">
+                <div className="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border border-blue-200">
+                  <div className="text-3xl font-bold text-blue-600 mb-2">{energyAllocationResult.energyUsed}</div>
+                  <div className="text-sm text-blue-700 font-medium">使用エネルギー</div>
+                  <Battery className="mx-auto mt-2 text-blue-500" size={24} />
+                </div>
+                <div className="text-center p-6 bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl border border-purple-200">
+                  <div className="text-3xl font-bold text-purple-600 mb-2">+{energyAllocationResult.progressGained}</div>
+                  <div className="text-sm text-purple-700 font-medium">プロジェクト進捗</div>
+                  {energyAllocationResult.isBurnout && (
+                    <div className="text-xs text-red-600 mt-1 font-semibold">（バーンアウトで制限）</div>
+                  )}
+                  <Building2 className="mx-auto mt-2 text-purple-500" size={24} />
+                </div>
+                <div className="text-center p-6 bg-gradient-to-br from-red-50 to-red-100 rounded-xl border border-red-200">
+                  <div className="text-3xl font-bold text-red-600 mb-2">+{energyAllocationResult.stressIncrease}</div>
+                  <div className="text-sm text-red-700 font-medium">ストレス増加</div>
+                  {energyAllocationResult.isFlowState && (
+                    <div className="text-xs text-purple-600 mt-1 font-semibold">（フロー状態で半減）</div>
+                  )}
+                  <AlertCircle className="mx-auto mt-2 text-red-500" size={24} />
+                </div>
+              </div>
+              
+              {/* バーンアウト警告 */}
+              {energyAllocationResult.isBurnout && energyAllocationResult.progressLost > 0 && (
+                <div className="mb-6 p-6 bg-gradient-to-r from-red-50 to-orange-50 rounded-xl border-l-4 border-red-500">
+                  <div className="flex items-center text-red-700 mb-3">
+                    <AlertCircle className="mr-3" size={24} />
+                    <p className="font-bold text-lg">バーンアウト状態による影響</p>
+                  </div>
+                  <p className="text-red-600 leading-relaxed">
+                    エネルギーを{energyAllocationResult.energyUsed}使用しましたが、
+                    バーンアウト状態のため進捗は{energyAllocationResult.progressGained}に制限されました。
+                    {energyAllocationResult.progressLost}のエネルギーが無駄になりました。
+                  </p>
+                </div>
+              )}
+              
+              {/* キャラクターコメント */}
+              <div className="mb-6 relative">
+                <div className="flex items-start">
+                  <div className="flex-shrink-0 mr-4">
+                    <div className="w-16 h-16 bg-gradient-to-br from-gray-200 to-gray-300 rounded-full flex items-center justify-center text-2xl">
+                      {characters.boss.avatar}
+                    </div>
+                  </div>
+                  <div className="relative flex-1">
+                    <div className="bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl p-4 relative shadow-lg">
+                      <div className="absolute left-0 top-4 transform -translate-x-2">
+                        <div className="w-0 h-0 border-t-8 border-t-transparent border-r-8 border-r-gray-200 border-b-8 border-b-transparent"></div>
+                      </div>
+                      <p className="text-sm font-semibold text-gray-700 mb-2">{characters.boss.name}の一言</p>
+                      <p className="text-gray-900 font-medium">
+                        「{(() => {
+                          if (energyAllocationResult.isBurnout) {
+                            const burnoutComments = [
+                              "無理をし過ぎていないか？少し休んだ方が良いのでは...",
+                              "頑張りは認めるが、このままでは持たない。ペースを見直そう"
+                            ];
+                            return burnoutComments[Math.floor(Math.random() * burnoutComments.length)];
+                          }
+                          
+                          const comments = {
+                            low: ["期待しすぎ...だったかな", "そんなものでよいのかね？"],
+                            medium: ["予定通り...いくかな！？", "出し惜しみして大丈夫かね？"],
+                            good: ["頑張っているね！", "頑張った分だけ良いことがあるぞ！"],
+                            high: ["相当，頑張っているな！", "無理，しすぎてないか？"],
+                            max: ["全身全霊をかけて取り組んでいるな！", "すべてを賭けてきたか"]
+                          };
+                          
+                          let commentArray;
+                          if (energyAllocationResult.energyUsed <= 2) commentArray = comments.low;
+                          else if (energyAllocationResult.energyUsed <= 5) commentArray = comments.medium;
+                          else if (energyAllocationResult.energyUsed <= 8) commentArray = comments.good;
+                          else if (energyAllocationResult.energyUsed <= 11) commentArray = comments.high;
+                          else commentArray = comments.max;
+                          
+                          return commentArray[Math.floor(Math.random() * commentArray.length)];
+                        })()}」
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div className="text-center">
+                <button 
+                  onClick={() => nextTurn()}
+                  className="px-8 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl hover:from-blue-600 hover:to-purple-700 font-semibold transition-all transform hover:scale-105 shadow-lg"
+                >
+                  次の週へ進む
+                </button>
+              </div>
+            </div>
+          )}
+          
+          {/* エネルギー割り当てフェーズ */}
+          {gamePhase === 'dice' && (
+            <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-8 shadow-xl border border-white/50 mb-6">
+              <h2 className="text-3xl font-bold mb-4 text-center bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                エネルギー配分
+              </h2>
+              <p className="mb-6 text-gray-700 text-center text-lg">今週のプロジェクト進捗のために、どれだけエネルギーを使いますか？</p>
+              
+              <EnergyAllocation />
+            </div>
+          )}
+          
+          {/* イベント表示 */}
+          {gamePhase === 'event' && currentEvent && (
+            <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-8 shadow-xl border border-white/50 mb-6">
+              <div className="flex items-center mb-4">
+                <div className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white px-4 py-2 rounded-full text-sm font-bold mr-4">
+                  イベント発生
+                </div>
+                <h2 className="text-2xl font-bold text-gray-800">{currentEvent.title}</h2>
+                <div className="ml-auto text-red-600 flex items-center">
+                  <AlertCircle className="mr-2" size={20} />
+                  <span className="font-bold text-lg">ストレス +{currentEvent.stressImpact}</span>
+                </div>
+              </div>
+              
+              <p className="mb-4 text-gray-700 text-lg">{currentEvent.description}</p>
+              
+              {currentEvent.storyText && (
+                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 rounded-xl mb-6 border border-blue-200">
+                  <div className="flex items-start">
+                    <div className="w-12 h-12 bg-gradient-to-br from-blue-200 to-blue-300 rounded-full flex items-center justify-center text-xl mr-4 flex-shrink-0">
+                      {currentEvent.character && characters[currentEvent.character] ? characters[currentEvent.character].avatar : '📧'}
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-gray-700 leading-relaxed whitespace-pre-line">{currentEvent.storyText}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+              
+              {/* 状態異常警告 */}
+              {activeStatusEffects.filter(effect => effect !== 'flow').length > 0 && (
+                <div className="bg-gradient-to-r from-red-50 to-pink-50 p-4 rounded-xl mb-6 border-l-4 border-red-500">
+                  <div className="flex items-center mb-2">
+                    <AlertCircle className="text-red-500 mr-3" size={20} />
+                    <p className="text-sm font-bold text-red-800">
+                      状態異常が発生中: {activeStatusEffects.filter(effect => effect !== 'flow').map(effect => statusEffects[effect].name).join('、')}
+                    </p>
+                  </div>
+                </div>
+              )}
+              
+              <h3 className="font-bold mb-4 text-xl text-gray-800">どう対処しますか？</h3>
+              <div className="space-y-4">
+                {/* 通常の選択肢 */}
+                {currentEvent.options.map((option, index) => {
+                  const coping = allCopingStrategies.find(c => c.id === option.copingId);
+                  
+                  return (
+                    <button 
+                      key={index}
+                      onClick={() => selectOption(index)}
+                      className="w-full text-left p-6 border-2 border-gray-200 rounded-xl hover:border-blue-400 hover:bg-blue-50 transition-all transform hover:scale-[1.02] flex items-center group"
+                    >
+                      {coping && coping.icon && (
+                        <span className="mr-4 text-2xl group-hover:scale-110 transition-transform">{coping.icon}</span>
+                      )}
+                      <div className="flex-1">
+                        <div className="font-semibold text-lg text-gray-800 mb-1">{coping ? coping.name : '不明'}</div>
+                        <div className="text-gray-600">{coping ? coping.description : ''}</div>
+                      </div>
+                    </button>
+                  );
+                })}
+                
+                {/* 心理相談の選択肢 */}
+                <button 
+                  onClick={() => {
+                    const counselingStrategy = allCopingStrategies.find(c => c.id === 'counseling');
+                    
+                    if (counselingStrategy) {
+                      setSelectedOption({
+                        copingId: 'counseling',
+                        resultText: '医師・カウンセラーに相談し、アドバイスを受けました。次の週から状態が改善されるでしょう。'
+                      });
+                      
+                      const previousStats = {...stats};
+                      updateStats(counselingStrategy.effect);
+                      
+                      const historyEntry = {
+                        week: week,
+                        eventTitle: currentEvent.title,
+                        copingName: counselingStrategy.name,
+                        copingType: '適切',
+                        effects: counselingStrategy.effect,
+                        longTermEffects: null,
+                        special: '状態異常からの回復',
+                        previousStats: previousStats
+                      };
+                      setPlayerHistory(prev => [...prev, historyEntry]);
+                      
+                      setResultText('医師・カウンセラーに相談し、アドバイスを受けました。次の週から状態が改善されるでしょう。');
+                      setGamePhase('result');
+                    }
+                  }}
+                  className={`w-full text-left p-6 border-2 rounded-xl transition-all transform hover:scale-[1.02] flex items-center group ${
+                    activeStatusEffects.filter(effect => effect !== 'flow').length > 0 
+                      ? "border-red-300 bg-red-50 hover:border-red-500 hover:bg-red-100" 
+                      : "border-gray-200 hover:border-blue-400 hover:bg-blue-50"
+                  }`}
+                >
+                  <span className="mr-4 text-2xl group-hover:scale-110 transition-transform">
+                    <HeartHandshake className="text-red-500" />
+                  </span>
+                  <div className="flex-1">
+                    <div className="font-semibold text-lg text-gray-800 mb-1">心理相談</div>
+                    <div className="text-gray-600">医師・保健師・カウンセラー等に相談する</div>
+                    <div className={`text-xs mt-2 font-semibold ${
+                      activeStatusEffects.filter(effect => effect !== 'flow').length > 0 ? "text-red-600" : "text-gray-600"
+                    }`}>
+                      効果: ストレス-5{activeStatusEffects.filter(effect => effect !== 'flow').length > 0 ? "、状態異常から回復" : ""}
+                    </div>
+                  </div>
+                </button>
+              </div>
+            </div>
+          )}
+          
+          {/* 結果表示 */}
+          {gamePhase === 'result' && (
+            <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-8 shadow-xl border border-white/50 mb-6">
+              <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                第{Math.min(week, gameEvents.length)}週目の結果
+              </h2>
+              
+              <div className="mb-6">
+                <h3 className="font-bold mb-3 text-xl text-gray-800">ストレス対処の結果</h3>
+                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 rounded-xl border border-blue-200">
+                  <p className="text-gray-700 leading-relaxed whitespace-pre-line">{resultText}</p>
+                </div>
+              </div>
+              
+              {/* ステータス変化の表示 */}
+              {(() => {
+                const coping = selectedOption ? allCopingStrategies.find(c => c.id === selectedOption.copingId) : null;
+                const history = playerHistory[playerHistory.length - 1];
+                
+                if (coping && coping.effect && history) {
+                  const { stress, wellbeing, energy } = coping.effect;
+                  const prev = history.previousStats;
+                  
+                  return (
+                    <div className="bg-gray-50 rounded-xl p-6 mb-6 border border-gray-200">
+                      <h3 className="font-bold mb-4 text-lg text-gray-800">ステータス変化</h3>
+                      <div className="space-y-4">
+                        {stress !== undefined && (
+                          <div className="flex items-center justify-between">
+                            <span className="font-semibold flex items-center">
+                              <AlertCircle className="mr-2 text-red-500" size={16} />
+                              ストレス:
+                            </span>
+                            <div className="flex items-center space-x-3">
+                              <span className="text-gray-500 font-medium">{prev.stress}</span>
+                              <span className="text-gray-400">→</span>
+                              <span className={`font-bold text-lg ${
+                                stats.stress < prev.stress ? 'text-green-600' : 
+                                stats.stress > prev.stress ? 'text-red-600' : 'text-gray-600'
+                              }`}>
+                                {stats.stress}
+                              </span>
+                              <span className={`text-sm px-2 py-1 rounded-full ${
+                                stress < 0 ? 'text-green-700 bg-green-100' : 
+                                stress > 0 ? 'text-red-700 bg-red-100' : 'text-gray-700 bg-gray-100'
+                              }`}>
+                                ({stress > 0 ? '+' : ''}{stress})
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                        {wellbeing !== undefined && (
+                          <div className="flex items-center justify-between">
+                            <span className="font-semibold flex items-center">
+                              <Heart className="mr-2 text-green-500" size={16} />
+                              ウェルビーイング:
+                            </span>
+                            <div className="flex items-center space-x-3">
+                              <span className="text-gray-500 font-medium">{prev.wellbeing}</span>
+                              <span className="text-gray-400">→</span>
+                              <span className={`font-bold text-lg ${
+                                stats.wellbeing > prev.wellbeing ? 'text-green-600' : 
+                                stats.wellbeing < prev.wellbeing ? 'text-red-600' : 'text-gray-600'
+                              }`}>
+                                {stats.wellbeing}
+                              </span>
+                              <span className={`text-sm px-2 py-1 rounded-full ${
+                                wellbeing > 0 ? 'text-green-700 bg-green-100' : 
+                                wellbeing < 0 ? 'text-red-700 bg-red-100' : 'text-gray-700 bg-gray-100'
+                              }`}>
+                                ({wellbeing > 0 ? '+' : ''}{wellbeing})
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                        {energy !== undefined && (
+                          <div className="flex items-center justify-between">
+                            <span className="font-semibold flex items-center">
+                              <Battery className="mr-2 text-blue-500" size={16} />
+                              エネルギー:
+                            </span>
+                            <div className="flex items-center space-x-3">
+                              <span className="text-gray-500 font-medium">{prev.energy}</span>
+                              <span className="text-gray-400">→</span>
+                              <span className={`font-bold text-lg ${
+                                stats.energy > prev.energy ? 'text-green-600' : 
+                                stats.energy < prev.energy ? 'text-red-600' : 'text-gray-600'
+                              }`}>
+                                {stats.energy}
+                              </span>
+                              <span className={`text-sm px-2 py-1 rounded-full ${
+                                energy > 0 ? 'text-green-700 bg-green-100' : 
+                                energy < 0 ? 'text-red-700 bg-red-100' : 'text-gray-700 bg-gray-100'
+                              }`}>
+                                ({energy > 0 ? '+' : ''}{energy})
+                              </span>
+                            </div>
+                          </div>
+                        )}
+                        {coping.recoversFromStatusEffects && (
+                          <div className="flex items-center text-green-600 bg-green-50 p-3 rounded-lg border border-green-200">
+                            <HeartHandshake className="mr-2" size={16} />
+                            <span className="font-semibold">特殊効果: 次の週から状態異常が回復</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
+              
+              {/* コーピング戦略の解説 */}
+              {(() => {
+                const coping = selectedOption ? allCopingStrategies.find(c => c.id === selectedOption.copingId) : null;
+                
+                if (coping) {
+                  if (coping.id === 'counseling') {
+                    return (
+                      <div className="p-6 rounded-xl mb-6 bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200">
+                        <h3 className="font-bold mb-3 text-green-800 flex items-center">
+                          <HeartHandshake className="mr-2" size={20} />
+                          適切なコーピング戦略です！
+                        </h3>
+                        <p className="text-gray-700 leading-relaxed">
+                          専門家に相談することは、短期的にストレスを軽減するだけでなく、
+                          心身の健康を取り戻すための重要なステップです。
+                          状態異常から回復することで、次の週からは最適なストレス領域を維持し、
+                          高いパフォーマンスを発揮できるようになります。
+                        </p>
+                      </div>
+                    );
+                  } else {
+                    return (
+                      <div className={`p-6 rounded-xl mb-6 ${
+                        coping.appropriate 
+                          ? 'bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200' 
+                          : 'bg-gradient-to-br from-yellow-50 to-orange-50 border border-yellow-300'
+                      }`}>
+                        <h3 className={`font-bold mb-3 flex items-center ${
+                          coping.appropriate ? 'text-green-800' : 'text-orange-800'
+                        }`}>
+                          {coping.appropriate ? (
+                            <ThumbsUp className="mr-2" size={20} />
+                          ) : (
+                            <ThumbsDown className="mr-2" size={20} />
+                          )}
+                          {coping.appropriate ? '適切なコーピング戦略です！' : '不適切なコーピング戦略です'}
+                        </h3>
+                        <p className="text-gray-700 leading-relaxed mb-3">
+                          {coping.appropriate 
+                            ? 'このような対処法は長期的にもストレスを軽減し、ウェルビーイングを高める効果があります。' 
+                            : 'このような対処法は一時的に気が紛れても、長期的にはストレスを増加させたり、ウェルビーイングを低下させる可能性があります。'}
+                        </p>
+                        
+                        {!coping.appropriate && (
+                          <div className="mt-3 p-3 bg-orange-100 rounded-lg border border-orange-300">
+                            <p className="text-orange-800 font-semibold text-sm">
+                              ⚠️ 警告: 不適応的コーピングを続けると、次の週にも悪影響が及ぶ可能性があります。
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
+                }
+                return null;
+              })()}
+              
+              {/* ウェルビーイングの知識 */}
+              {(() => {
+                const coping = selectedOption ? allCopingStrategies.find(c => c.id === selectedOption.copingId) : null;
+                if (coping && coping.appropriate) {
+                  const randomKnowledge = wellbeingKnowledge.all[Math.floor(Math.random() * wellbeingKnowledge.all.length)];
+                  return (
+                    <div className="bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-200 rounded-xl p-6 mb-6">
+                      <div className="flex items-start">
+                        <div className="bg-purple-100 p-2 rounded-full mr-4">
+                          <Lightbulb className="text-purple-600" size={24} />
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="font-bold text-purple-800 mb-2 text-lg">ウェルビーイングの知識</h4>
+                          <p className="text-gray-700 leading-relaxed">{randomKnowledge}</p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
+              
+              <div className="text-center">
+                <button 
+                  onClick={() => setGamePhase('dice')}
+                  className="px-8 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl hover:from-blue-600 hover:to-purple-700 font-semibold transition-all transform hover:scale-105 shadow-lg"
+                >
+                  エネルギー割り当てへ進む
+                </button>
+              </div>
+            </div>
+          )}
+          
+          {/* 週末画面 */}
+          {gamePhase === 'weekend' && weekendSummary && (
+            <div className="bg-white/95 backdrop-blur-sm rounded-2xl p-8 shadow-xl border border-white/50 mb-6">
+              <div className="text-center mb-8">
+                <div className="bg-gradient-to-r from-green-100 to-blue-100 border-t-4 border-b-4 border-green-400 py-6 mb-6 rounded-xl">
+                  <h2 className="text-4xl font-bold text-gray-800 mb-2">🌅 週末</h2>
+                  <p className="text-xl text-gray-600">お疲れさまでした！</p>
+                </div>
+                
+                <p className="text-2xl font-semibold text-gray-800 mb-8">
+                  第{weekendSummary.completedWeek}週目が終了しました
+                </p>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 rounded-xl border border-blue-200">
+                  <h3 className="font-bold text-xl mb-4 text-blue-800 border-b-2 border-blue-300 pb-2">今週の振り返り</h3>
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <span className="flex items-center">
+                        <Battery className="mr-2 text-blue-600" size={16} />
+                        使用エネルギー:
+                      </span>
+                      <span className="font-bold text-blue-700">{weekendSummary.energyUsed}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="flex items-center">
+                        <Building2 className="mr-2 text-purple-600" size={16} />
+                        プロジェクト進捗:
+                      </span>
+                      <span className="font-bold text-purple-700">+{weekendSummary.progressGained}</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="flex items-center">
+                        <Brain className="mr-2 text-green-600" size={16} />
+                        選択した対処法:
+                      </span>
+                      <span className="font-bold text-green-700">{weekendSummary.copingStrategy}</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="bg-gradient-to-br from-green-50 to-emerald-50 p-6 rounded-xl border border-green-200">
+                  <h3 className="font-bold text-xl mb-4 text-green-800 border-b-2 border-green-300 pb-2">週末の休息</h3>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center text-green-700">
+                        <AlertCircle className="mr-2" size={16} />
+                        ストレス:
+                      </span>
+                      <span className="font-bold text-green-700">
+                        {weekendSummary.previousStats.stress} → {stats.stress} (-1)
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center text-green-700">
+                        <Heart className="mr-2" size={16} />
+                        ウェルビーイング:
+                      </span>
+                      <span className="font-bold text-green-700">
+                        {weekendSummary.previousStats.wellbeing} → {stats.wellbeing} (+1)
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="flex items-center text-green-700">
+                        <Battery className="mr-2" size={16} />
+                        エネルギー:
+                      </span>
+                      <span className="font-bold text-green-700">
+                        {weekendSummary.previousStats.energy} → {stats.energy} (+4)
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              {/* 不適応的コーピングの長期的影響 */}
+              {weekendSummary.hasLongTermEffect && selectedOption && (() => {
+                const coping = allCopingStrategies.find(c => c.id === selectedOption.copingId);
+                if (coping && coping.longTermEffect) {
+                  return (
+                    <div className="mb-8 p-6 bg-gradient-to-r from-red-50 to-orange-50 rounded-xl border-l-4 border-red-500">
+                      <h4 className="font-bold text-red-800 mb-3 text-lg flex items-center">
+                        <AlertCircle className="mr-2" size={20} />
+                        遅れてきた影響
+                      </h4>
+                      <p className="text-red-700 mb-3 font-medium">
+                        先週の「{coping.name}」の影響が現れました...
+                      </p>
+                      <div className="grid grid-cols-3 gap-4">
+                        {coping.longTermEffect.stress && (
+                          <div className="text-center p-3 bg-red-100 rounded-lg">
+                            <div className="font-bold text-red-700">ストレス</div>
+                            <div className="text-red-600">{coping.longTermEffect.stress > 0 ? '+' : ''}{coping.longTermEffect.stress}</div>
+                          </div>
+                        )}
+                        {coping.longTermEffect.wellbeing && (
+                          <div className="text-center p-3 bg-red-100 rounded-lg">
+                            <div className="font-bold text-red-700">ウェルビーイング</div>
+                            <div className="text-red-600">{coping.longTermEffect.wellbeing > 0 ? '+' : ''}{coping.longTermEffect.wellbeing}</div>
+                          </div>
+                        )}
+                        {coping.longTermEffect.energy && (
+                          <div className="text-center p-3 bg-red-100 rounded-lg">
+                            <div className="font-bold text-red-700">エネルギー</div>
+                            <div className="text-red-600">{coping.longTermEffect.energy > 0 ? '+' : ''}{coping.longTermEffect.energy}</div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                }
+                return null;
+              })()}
+              
+              <div className="text-center">
+                <button 
+                  onClick={() => triggerRandomEvent()}
+                  className="px-8 py-4 bg-gradient-to-r from-indigo-500 to-purple-600 text-white rounded-xl hover:from-indigo-600 hover:to-purple-700 font-bold text-lg transition-all transform hover:scale-105 shadow-lg"
+                >
+                  第{week}週目を始める
+                </button>
+              </div>
+            </div>
+          )}
+          
+          {/* ゲームオーバー画面 */}
+          {gamePhase === 'gameOver' && (
+            <div className="bg-gradient-to-br from-red-50 to-pink-50 rounded-2xl p-8 shadow-xl border-2 border-red-200 mb-6 text-center">
+              <div className="mb-6">
+                <div className="w-20 h-20 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <AlertCircle className="text-white" size={40} />
+                </div>
+                <h2 className="text-4xl font-bold mb-4 text-red-700">ゲームオーバー</h2>
+              </div>
+              
+              {stats.stress >= 20 && (
+                <p className="mb-4 text-gray-700 text-lg">
+                  ストレスが限界に達してしまいました。適切なストレスマネジメントが必要です。
+                </p>
+              )}
+              
+              {stats.wellbeing <= 0 && (
+                <p className="mb-4 text-gray-700 text-lg">
+                  ウェルビーイングが低下してしまいました。自己ケアを意識しましょう。
+                </p>
+              )}
+              
+              {stats.energy <= 0 && (
+                <p className="mb-4 text-gray-700 text-lg">
+                  エネルギーが枯渇してしまいました。適切な休息が必要です。
+                </p>
+              )}
+              
+              <p className="mb-6 text-gray-700 text-lg">
+                あなたは{Math.min(week, gameEvents.length)}週間生き残り、プロジェクトの{Math.round((stats.progress / projectGoal) * 100)}%を完了しました。
+              </p>
+              
+              <div className="bg-white p-6 rounded-xl mb-6 text-left shadow-lg">
+                <h3 className="font-bold mb-3 text-xl text-gray-800 flex items-center">
+                  <Lightbulb className="mr-2 text-yellow-500" />
+                  学び
+                </h3>
+                <p className="text-gray-700 mb-4 leading-relaxed">
+                  新社会人にとって、ストレスや時間のプレッシャーは避けられません。
+                  重要なのは、どのように対処するかです。適切なコーピング戦略を選び、
+                  自分自身のケアをしながら仕事に取り組むバランスが大切です。
+                </p>
+                <p className="text-gray-700 leading-relaxed">
+                  再チャレンジして、適切なコーピング戦略でプロジェクトを成功させましょう。
+                </p>
+              </div>
+              
+              {/* ウェルビーイングの知識 */}
+              <div className="bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-200 rounded-xl p-6 mb-6">
+                <div className="flex items-start">
+                  <div className="bg-purple-100 p-2 rounded-full mr-4">
+                    <Lightbulb className="text-purple-600" size={24} />
+                  </div>
+                  <div className="flex-1 text-left">
+                    <h4 className="font-bold text-purple-800 mb-2">ウェルビーイングの知識</h4>
+                    <p className="text-gray-700 leading-relaxed">
+                      {wellbeingKnowledge.positivityRatio[Math.floor(Math.random() * wellbeingKnowledge.positivityRatio.length)]}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              {/* 選択履歴の表示 */}
+              {playerHistory.length > 0 && (
+                <div className="bg-gray-50 p-6 rounded-xl mb-6 text-left max-h-60 overflow-y-auto border border-gray-200">
+                  <h3 className="font-bold mb-4 text-lg text-gray-800">あなたの選択履歴</h3>
+                  <div className="space-y-4">
+                    {playerHistory.map((entry, index) => (
+                      <div key={index} className="border-l-4 border-gray-400 pl-4 bg-white p-3 rounded-r-lg">
+                        <div className="font-semibold text-gray-800">第{entry.week}週: {entry.eventTitle}</div>
+                        <div className="text-sm text-gray-600 mt-1">
+                          選択: <span className={entry.copingType === '適切' ? 'text-green-600 font-semibold' : 'text-orange-600 font-semibold'}>
+                            {entry.copingName}（{entry.copingType}）
+                          </span>
+                        </div>
+                        <div className="text-xs text-gray-500 mt-2">
+                          即時効果: 
+                          {entry.effects.stress !== undefined && ` ストレス${entry.effects.stress > 0 ? '+' : ''}${entry.effects.stress}`}
+                          {entry.effects.wellbeing !== undefined && ` ウェルビーイング${entry.effects.wellbeing > 0 ? '+' : ''}${entry.effects.wellbeing}`}
+                          {entry.effects.energy !== undefined && ` エネルギー${entry.effects.energy > 0 ? '+' : ''}${entry.effects.energy}`}
+                        </div>
+                        {entry.longTermEffects && (
+                          <div className="text-xs text-red-500 mt-1">
+                            長期的影響: 
+                            {entry.longTermEffects.stress !== undefined && ` ストレス${entry.longTermEffects.stress > 0 ? '+' : ''}${entry.longTermEffects.stress}`}
+                            {entry.longTermEffects.wellbeing !== undefined && ` ウェルビーイング${entry.longTermEffects.wellbeing > 0 ? '+' : ''}${entry.longTermEffects.wellbeing}`}
+                            {entry.longTermEffects.energy !== undefined && ` エネルギー${entry.longTermEffects.energy > 0 ? '+' : ''}${entry.longTermEffects.energy}`}
+                          </div>
+                        )}
+                        {entry.special && (
+                          <div className="text-xs text-blue-500 mt-1 font-semibold">
+                            特殊効果: {entry.special}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
+              <button 
+                onClick={restartGame}
+                className="px-8 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl hover:from-blue-600 hover:to-purple-700 font-semibold transition-all transform hover:scale-105 shadow-lg"
+              >
+                もう一度チャレンジする
+              </button>
+            </div>
+          )}
+          
+          {/* ゲームクリア画面 */}
+          {gamePhase === 'victory' && (
+            <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-8 shadow-xl border-2 border-green-200 mb-6 text-center">
+              <div className="mb-6">
+                <div className="w-20 h-20 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Trophy className="text-white" size={40} />
+                </div>
+                <h2 className="text-4xl font-bold mb-4 text-green-700">🎉 ゲームクリア！</h2>
+              </div>
+              
+              {/* プロジェクト完了率に応じたメッセージ */}
+              {(() => {
+                if (stats.progress >= projectGoal) {
+                  return (
+                    <p className="mb-6 text-gray-700 text-lg leading-relaxed">
+                      おめでとうございます！プロジェクトを100%完了させることができました。<br />
+                      チームメンバーから「よく頑張ったね。今後も期待しているよ」と賞賛されました。
+                    </p>
+                  );
+                } else if (stats.progress > projectGoal * 0.5) {
+                  return (
+                    <p className="mb-6 text-gray-700 text-lg leading-relaxed">
+                      おめでとうございます！8週間のチャレンジをすべて乗り越えました。<br />
+                      しかし、プロジェクトは他の同期入社の仲間に任されることになりました。
+                    </p>
+                  );
+                } else {
+                  return (
+                    <p className="mb-6 text-gray-700 text-lg leading-relaxed">
+                      おめでとうございます！8週間のチャレンジをすべて乗り越えました。<br />
+                      しかし、プロジェクトが完了できなかったため上司から厳しく指導されました。
+                    </p>
+                  );
+                }
+              })()}
+              
+              <div className="grid grid-cols-3 gap-6 mb-8">                
+                <div className="bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-xl text-center border border-green-200">
+                  <div className="text-3xl font-bold text-green-700 mb-2">{Math.round((stats.progress / projectGoal) * 100)}%</div>
+                  <div className="text-sm text-green-600 font-semibold">プロジェクト完了率</div>
+                  <Building2 className="mx-auto mt-2 text-green-500" size={24} />
+                </div>
+                
+                <div className="bg-gradient-to-br from-purple-50 to-purple-100 p-6 rounded-xl text-center border border-purple-200">
+                  <div className="text-3xl font-bold text-purple-700 mb-2">{stats.wellbeing}/20</div>
+                  <div className="text-sm text-purple-600 font-semibold">最終ウェルビーイング</div>
+                  <Heart className="mx-auto mt-2 text-purple-500" size={24} />
+                </div>
+                
+                <div className="bg-gradient-to-br from-yellow-50 to-yellow-100 p-6 rounded-xl text-center border border-yellow-200">
+                  <div className="text-3xl font-bold text-yellow-700 mb-2">{stats.stress}/20</div>
+                  <div className="text-sm text-yellow-600 font-semibold">最終ストレス</div>
+                  <AlertCircle className="mx-auto mt-2 text-yellow-500" size={24} />
+                </div>
+              </div>
+              
+              <div className="bg-white p-6 rounded-xl mb-6 text-left shadow-lg">
+                <h3 className="font-bold mb-3 text-xl text-gray-800 flex items-center">
+                  <Brain className="mr-2 text-blue-500" />
+                  学んだこと
+                </h3>
+                <p className="text-gray-700 mb-4 leading-relaxed">
+                  このゲームを通して、様々なストレスコーピング戦略について学ぶことができました。
+                  実生活でも、問題に直接対処する「問題焦点型コーピング」と、
+                  感情を調整する「情動焦点型コーピング」をバランスよく活用することが大切です。
+                </p>
+                <p className="text-gray-700 mb-4 leading-relaxed">
+                  一方で、問題を無視したり、エナジードリンクなどの「不適応的コーピング」は
+                  一時的に気が紛れても、長期的には問題を悪化させることがあります。
+                </p>
+                <p className="text-gray-700 leading-relaxed">
+                  ワークライフバランスを保ちながら、キャリアを築いていくためには、
+                  適切なストレスマネジメントと自己ケアが欠かせません。
+                  これからの社会人生活でも、今日学んだことを活かしていきましょう。
+                </p>
+              </div>
+              
+              {/* ウェルビーイングの知識 */}
+              <div className="bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-200 rounded-xl p-6 mb-6">
+                <div className="flex items-start">
+                  <div className="bg-purple-100 p-2 rounded-full mr-4">
+                    <Lightbulb className="text-purple-600" size={24} />
+                  </div>
+                  <div className="flex-1 text-left">
+                    <h4 className="font-bold text-purple-800 mb-2">ウェルビーイングの知識</h4>
+                    <p className="text-gray-700 leading-relaxed">
+                      {wellbeingKnowledge.accomplishment[Math.floor(Math.random() * wellbeingKnowledge.accomplishment.length)]}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              
+              {/* 選択履歴の表示 */}
+              {playerHistory.length > 0 && (
+                <div className="bg-white p-6 rounded-xl mb-6 text-left max-h-60 overflow-y-auto border border-gray-200">
+                  <h3 className="font-bold mb-4 text-lg text-gray-800">あなたの選択履歴</h3>
+                  <div className="space-y-4">
+                    {playerHistory.map((entry, index) => (
+                      <div key={index} className="border-l-4 border-green-400 pl-4 bg-green-50 p-3 rounded-r-lg">
+                        <div className="font-semibold text-gray-800">第{entry.week}週: {entry.eventTitle}</div>
+                        <div className="text-sm text-gray-600 mt-1">
+                          選択: <span className={entry.copingType === '適切' ? 'text-green-600 font-semibold' : 'text-orange-600 font-semibold'}>
+                            {entry.copingName}（{entry.copingType}）
+                          </span>
+                        </div>
+                        <div className="text-xs text-gray-500 mt-2">
+                          即時効果: 
+                          {entry.effects.stress !== undefined && ` ストレス${entry.effects.stress > 0 ? '+' : ''}${entry.effects.stress}`}
+                          {entry.effects.wellbeing !== undefined && ` ウェルビーイング${entry.effects.wellbeing > 0 ? '+' : ''}${entry.effects.wellbeing}`}
+                          {entry.effects.energy !== undefined && ` エネルギー${entry.effects.energy > 0 ? '+' : ''}${entry.effects.energy}`}
+                        </div>
+                        {entry.longTermEffects && (
+                          <div className="text-xs text-red-500 mt-1">
+                            長期的影響: 
+                            {entry.longTermEffects.stress !== undefined && ` ストレス${entry.longTermEffects.stress > 0 ? '+' : ''}${entry.longTermEffects.stress}`}
+                            {entry.longTermEffects.wellbeing !== undefined && ` ウェルビーイング${entry.longTermEffects.wellbeing > 0 ? '+' : ''}${entry.longTermEffects.wellbeing}`}
+                            {entry.longTermEffects.energy !== undefined && ` エネルギー${entry.longTermEffects.energy > 0 ? '+' : ''}${entry.longTermEffects.energy}`}
+                          </div>
+                        )}
+                        {entry.special && (
+                          <div className="text-xs text-blue-500 mt-1 font-semibold">
+                            特殊効果: {entry.special}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 p-3 bg-gray-100 rounded-lg">
+                    <div className="text-sm text-gray-700 font-semibold">
+                      選択の内訳: 
+                      適切な対処法 {playerHistory.filter(h => h.copingType === '適切').length}回、
+                      不適切な対処法 {playerHistory.filter(h => h.copingType === '不適切').length}回
+                    </div>
+                  </div>
+                </div>
+              )}
+              
+              <button 
+                onClick={restartGame}
+                className="px-8 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl hover:from-blue-600 hover:to-purple-700 font-semibold transition-all transform hover:scale-105 shadow-lg"
+              >
+                もう一度プレイ
+              </button>
+            </div>
+          )}
+          
+          {/* フッター */}
+          <div className="mt-8 pt-6 border-t border-gray-200 text-center">
+            <div className="bg-white/80 backdrop-blur-sm rounded-xl p-6">
+              <p className="text-gray-600 font-semibold mb-2">ウェルビーイングクエスト - 社会人のストレスマネジメントを学ぶゲーム</p>
+              <p className="text-sm text-gray-500 leading-relaxed">
+                Lazarus & Folkman (1984)のCognitive Appraisal Model、
+                Folkman & Lazarus (1985)のWays of Coping Questionnaire、
+                Seligman (2011)のPERMA理論、Csikszentmihalyi (1990)のFlow理論、
+                Fredrickson (2009)の3:1の法則に基づいています
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+
+    // Render the React application
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<WellbeingQuest />);
+  </script>
+</body>
+</html>
